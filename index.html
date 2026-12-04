@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<!-- saved from url=(0125)file:///private/var/folders/8v/c5xbltmj5z50559_jntt6z3w0000gn/T/6EBD3B0D-57B7-418A-A508-BE7458F77EA1/dandelot_defilement.html -->
-<html lang="fr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Lecture de Notes — Style Dandelot (Défilement Pur)</title>
   <style>
     :root {
@@ -23,11 +23,14 @@
 
     * {
       box-sizing: border-box;
-      user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      max-width: 100%;
+      overflow-x: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -39,21 +42,26 @@
     header {
       background: var(--panel);
       border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
+      padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
     }
 
     h1 {
       margin: 0;
-      font-size: 1.15rem;
+      font-size: clamp(1rem, 3.8vw, 1.15rem);
       font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 10px;
       letter-spacing: -0.01em;
     }
 
@@ -65,13 +73,14 @@
       padding: 2px 9px;
       border-radius: 999px;
       font-weight: 600;
+      white-space: nowrap;
     }
 
     .controls-bar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-shrink: 0;
     }
 
     select, button, input[type="range"] {
@@ -83,8 +92,8 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 13px;
-      font-size: 0.9rem;
+      padding: 8px 12px;
+      font-size: 0.88rem;
       cursor: pointer;
       transition: background 0.15s, border-color 0.15s, transform 0.08s;
     }
@@ -120,32 +129,35 @@
       max-width: 1220px;
       width: 100%;
       margin: 0 auto;
-      padding: 20px;
-      gap: 16px;
+      padding: 14px 16px 22px;
+      gap: 14px;
     }
 
     .settings-panel {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px 18px;
-      display: flex;
-      flex-wrap: wrap;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       align-items: center;
-      justify-content: space-between;
-      gap: 16px 22px;
+      gap: 12px 16px;
     }
 
     .control-group {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 0.9rem;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.88rem;
+      min-width: 0;
     }
 
-    .control-group label.group-title {
+    .control-group label.group-title,
+    .control-group span.group-title {
       color: var(--muted);
       font-weight: 600;
+      white-space: nowrap;
     }
 
     .seg-group {
@@ -155,16 +167,21 @@
       border-radius: 8px;
       padding: 3px;
       gap: 3px;
+      flex: 1;
+      min-width: 0;
     }
 
     .seg-btn {
+      flex: 1;
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 6px 12px;
+      padding: 6px 10px;
       border-radius: 6px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
+      white-space: nowrap;
+      text-align: center;
     }
 
     .seg-btn:hover {
@@ -177,35 +194,53 @@
     }
 
     select.level-select {
-      padding: 7px 12px;
-      font-size: 0.88rem;
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
+      padding: 7px 10px;
+      font-size: 0.85rem;
       font-weight: 600;
       color: #fde68a;
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 8px;
+      text-overflow: ellipsis;
+    }
+
+    .speed-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
     }
 
     input[type="range"] {
-      width: 145px;
+      flex: 1;
+      min-width: 90px;
       accent-color: var(--accent-bright);
       cursor: pointer;
     }
 
     .speed-readout {
-      min-width: 118px;
       font-weight: 700;
       color: #fde68a;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      font-size: 0.85rem;
     }
 
     .toggle-group {
+      grid-column: 1 / -1;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 14px;
-      font-size: 0.86rem;
+      gap: 10px 18px;
+      font-size: 0.85rem;
       color: var(--muted);
+      padding-top: 4px;
+      border-top: 1px solid rgba(46, 58, 82, 0.65);
     }
 
     .toggle-group label {
@@ -221,25 +256,26 @@
       border-radius: 14px;
       overflow: hidden;
       box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+      width: 100%;
     }
 
     canvas {
       display: block;
       width: 100%;
-      height: 330px;
+      height: 310px;
     }
 
     .info-strip {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 11px 16px;
+      padding: 10px 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      font-size: 0.88rem;
+      gap: 8px 12px;
+      font-size: 0.84rem;
       color: var(--muted);
     }
 
@@ -253,23 +289,77 @@
       color: var(--text);
       padding: 1px 6px;
       border-radius: 5px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
-    @media (max-width: 700px) {
+    @media (max-width: 640px) {
+      header {
+        padding: 10px 12px;
+      }
+
+      .controls-bar {
+        width: 100%;
+      }
+
+      .controls-bar button {
+        flex: 1;
+        padding: 9px 10px;
+      }
+
+      main {
+        padding: 10px 12px 18px;
+        gap: 10px;
+      }
+
+      .settings-panel {
+        grid-template-columns: 1fr;
+        padding: 10px 12px;
+        gap: 10px;
+      }
+
+      .control-group {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .seg-btn {
+        padding: 7px 8px;
+        font-size: 0.82rem;
+      }
+
       canvas {
-        height: 275px;
+        height: 250px;
+      }
+
+      .desktop-shortcuts {
+        display: none;
+      }
+    }
+
+    @media (max-height: 460px) and (orientation: landscape) {
+      header {
+        padding: 8px 14px;
+      }
+      main {
+        padding: 8px 14px 12px;
+        gap: 8px;
+      }
+      canvas {
+        height: 210px;
+      }
+      .info-strip {
+        display: none;
       }
     }
   </style>
 </head>
 <body>
   <header>
-    <h1>
-      <span>📖 Lecture à Voix Haute — Esprit Dandelot</span>
+    <div class="title-wrap">
+      <h1>📖 Lecture — Dandelot</h1>
       <span class="badge">Défilement continu</span>
-    </h1>
+    </div>
     <div class="controls-bar">
       <button id="startStopBtn" class="primary" type="button">▶ Démarrer</button>
       <button id="resetBtn" type="button">↺ Réinitialiser</button>
@@ -287,42 +377,46 @@
       </div>
 
       <div class="control-group">
-        <label class="group-title" for="difficultySelect">Niveau / Amplitude :</label>
-        <select id="difficultySelect" class="level-select" aria-label="Niveau de difficulté et amplitude des notes">
-          <option value="basic">1. Basique (5 notes centrales)</option>
-          <option value="staff" selected="">2. Sur la portée (9 notes : lignes &amp; espaces)</option>
-          <option value="plus2">3. Étendu ±2 notes (13 notes : 1re ligne suppl.)</option>
-          <option value="plus4">4. Avancé ±4 notes (17 notes : 2 lignes suppl.)</option>
-        </select>
-      </div>
-
-      <div class="control-group">
         <span class="group-title">Groupement :</span>
         <div class="seg-group" role="group" aria-label="Groupement des notes">
-          <button id="groupEighthBtn" class="seg-btn active" data-group="eighth" type="button">Croches (par 2)</button>
-          <button id="groupTripletBtn" class="seg-btn" data-group="triplet" type="button">Triolets (par 3)</button>
+          <button id="groupEighthBtn" class="seg-btn active" data-group="eighth" type="button">Croches (×2)</button>
+          <button id="groupTripletBtn" class="seg-btn" data-group="triplet" type="button">Triolets (×3)</button>
         </div>
       </div>
 
       <div class="control-group">
+        <label class="group-title" for="difficultySelect">Niveau :</label>
+        <select id="difficultySelect" class="level-select" aria-label="Niveau de difficulté et amplitude des notes">
+          <option value="basic">1. Basique (5 notes centrales)</option>
+          <option value="staff" selected>2. Sur la portée (9 notes)</option>
+          <option value="plus2">3. Étendu ±2 (1re ligne suppl.)</option>
+          <option value="plus4">4. Avancé ±4 (2 lignes suppl.)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
         <label class="group-title" for="speedSlider">Vitesse :</label>
-        <input id="speedSlider" type="range" min="20" max="180" step="5" value="60">
-        <span id="speedReadout" class="speed-readout">60 pulsations/min</span>
+        <div class="speed-row">
+          <input id="speedSlider" type="range" min="20" max="180" step="5" value="60" />
+          <span id="speedReadout" class="speed-readout">60 puls./min</span>
+        </div>
       </div>
 
       <div class="toggle-group">
-        <label><input id="showLabelsToggle" type="checkbox"> Afficher les noms (do, ré, mi…)</label>
-        <label><input id="showBeatGuideToggle" type="checkbox" checked=""> Repère de pulsation</label>
+        <label><input id="showLabelsToggle" type="checkbox" /> Afficher les noms (do, ré, mi…)</label>
+        <label><input id="showBeatGuideToggle" type="checkbox" checked /> Repère de pulsation</label>
       </div>
     </div>
 
     <div class="paper-frame">
-      <canvas id="dandelotCanvas" width="1180" height="330"></canvas>
+      <canvas id="dandelotCanvas"></canvas>
     </div>
 
     <div class="info-strip">
-      <div id="statusDesc"><strong>clé de Sol · Sur la portée (pos. 0–8) · croches (par 2) :</strong> lisez à voix haute au fil du défilement continu.</div>
-      <div>
+      <div id="statusDesc">
+        <strong>Lecture libre :</strong> récitez les notes à voix haute en rythme, groupe par groupe, au fil du défilement.
+      </div>
+      <div class="desktop-shortcuts">
         Raccourcis : <span class="kbd">Espace</span> Lecture/Pause · <span class="kbd">↑</span>/<span class="kbd">↓</span> Vitesse
       </div>
     </div>
@@ -345,77 +439,96 @@
     const showBeatGuideToggle = document.getElementById("showBeatGuideToggle");
     const statusDesc = document.getElementById("statusDesc");
 
-    // Staff position index: 0 = bottom line, 8 = top line, +1 = next space/line
-    // Full chromatic diatonic scale per clef from pos -4 (2 ledger lines below) to pos 12 (2 ledger lines above)
     const TREBLE_FULL_SCALE = [
-      { key: "si",  label: "si",  pos: -4 }, // B3 (2 ledger lines below)
-      { key: "do",  label: "do",  pos: -3 }, // C4 space below 1st ledger line
-      { key: "do",  label: "do",  pos: -2 }, // C4 (1 ledger line below)
-      { key: "re",  label: "ré",  pos: -1 }, // D4 (space below bottom line)
-      { key: "mi",  label: "mi",  pos: 0  }, // E4 (1st line)
-      { key: "fa",  label: "fa",  pos: 1  }, // F4 (1st space)
-      { key: "sol", label: "sol", pos: 2  }, // G4 (2nd line)
-      { key: "la",  label: "la",  pos: 3  }, // A4 (2nd space)
-      { key: "si",  label: "si",  pos: 4  }, // B4 (3rd line)
-      { key: "do",  label: "do",  pos: 5  }, // C5 (3rd space)
-      { key: "re",  label: "ré",  pos: 6  }, // D5 (4th line)
-      { key: "mi",  label: "mi",  pos: 7  }, // E5 (4th space)
-      { key: "fa",  label: "fa",  pos: 8  }, // F5 (5th line)
-      { key: "sol", label: "sol", pos: 9  }, // G5 (space above top line)
-      { key: "la",  label: "la",  pos: 10 }, // A5 (1 ledger line above)
-      { key: "si",  label: "si",  pos: 11 }, // B5 space above 1st ledger line
-      { key: "do",  label: "do",  pos: 12 }  // C6 (2 ledger lines above)
+      { key: "si",  label: "si",  pos: -4 },
+      { key: "do",  label: "do",  pos: -3 },
+      { key: "do",  label: "do",  pos: -2 },
+      { key: "re",  label: "ré",  pos: -1 },
+      { key: "mi",  label: "mi",  pos: 0  },
+      { key: "fa",  label: "fa",  pos: 1  },
+      { key: "sol", label: "sol", pos: 2  },
+      { key: "la",  label: "la",  pos: 3  },
+      { key: "si",  label: "si",  pos: 4  },
+      { key: "do",  label: "do",  pos: 5  },
+      { key: "re",  label: "ré",  pos: 6  },
+      { key: "mi",  label: "mi",  pos: 7  },
+      { key: "fa",  label: "fa",  pos: 8  },
+      { key: "sol", label: "sol", pos: 9  },
+      { key: "la",  label: "la",  pos: 10 },
+      { key: "si",  label: "si",  pos: 11 },
+      { key: "do",  label: "do",  pos: 12 }
     ];
 
     const BASS_FULL_SCALE = [
-      { key: "re",  label: "ré",  pos: -4 }, // D2 (2 ledger lines below)
-      { key: "mi",  label: "mi",  pos: -3 }, // E2 space below 1st ledger line
-      { key: "mi",  label: "mi",  pos: -2 }, // E2 (1 ledger line below)
-      { key: "fa",  label: "fa",  pos: -1 }, // F2 (space below bottom line)
-      { key: "sol", label: "sol", pos: 0  }, // G2 (1st line)
-      { key: "la",  label: "la",  pos: 1  }, // A2 (1st space)
-      { key: "si",  label: "si",  pos: 2  }, // B2 (2nd line)
-      { key: "do",  label: "do",  pos: 3  }, // C3 (2nd space)
-      { key: "re",  label: "ré",  pos: 4  }, // D3 (3rd line)
-      { key: "mi",  label: "mi",  pos: 5  }, // E3 (3rd space)
-      { key: "fa",  label: "fa",  pos: 6  }, // F3 (4th line)
-      { key: "sol", label: "sol", pos: 7  }, // G3 (4th space)
-      { key: "la",  label: "la",  pos: 8  }, // A3 (5th line)
-      { key: "si",  label: "si",  pos: 9  }, // B3 (space above top line)
-      { key: "do",  label: "do",  pos: 10 }, // C4 (1 ledger line above)
-      { key: "re",  label: "ré",  pos: 11 }, // D4 space above 1st ledger line
-      { key: "mi",  label: "mi",  pos: 12 }  // E4 (2 ledger lines above)
+      { key: "re",  label: "ré",  pos: -4 },
+      { key: "mi",  label: "mi",  pos: -3 },
+      { key: "mi",  label: "mi",  pos: -2 },
+      { key: "fa",  label: "fa",  pos: -1 },
+      { key: "sol", label: "sol", pos: 0  },
+      { key: "la",  label: "la",  pos: 1  },
+      { key: "si",  label: "si",  pos: 2  },
+      { key: "do",  label: "do",  pos: 3  },
+      { key: "re",  label: "ré",  pos: 4  },
+      { key: "mi",  label: "mi",  pos: 5  },
+      { key: "fa",  label: "fa",  pos: 6  },
+      { key: "sol", label: "sol", pos: 7  },
+      { key: "la",  label: "la",  pos: 8  },
+      { key: "si",  label: "si",  pos: 9  },
+      { key: "do",  label: "do",  pos: 10 },
+      { key: "re",  label: "ré",  pos: 11 },
+      { key: "mi",  label: "mi",  pos: 12 }
     ];
 
-    // Range presets by difficulty level (minPos .. maxPos)
     const DIFFICULTY_RANGES = {
-      basic: { minPos: 2,  maxPos: 6,  shortLabel: "Basique (pos. 2–6)" },
-      staff: { minPos: 0,  maxPos: 8,  shortLabel: "Sur la portée (pos. 0–8)" },
-      plus2: { minPos: -2, maxPos: 10, shortLabel: "Étendu ±2 (pos. -2–10)" },
-      plus4: { minPos: -4, maxPos: 12, shortLabel: "Avancé ±4 (pos. -4–12)" }
+      basic: { minPos: 2,  maxPos: 6,  shortLabel: "Basique" },
+      staff: { minPos: 0,  maxPos: 8,  shortLabel: "Sur la portée" },
+      plus2: { minPos: -2, maxPos: 10, shortLabel: "Étendu ±2" },
+      plus4: { minPos: -4, maxPos: 12, shortLabel: "Avancé ±4" }
     };
 
-    let clef = "treble"; // 'treble' | 'bass'
-    let difficulty = "staff"; // 'basic' | 'staff' | 'plus2' | 'plus4'
-    let grouping = "eighth"; // 'eighth' (2 notes/beat) | 'triplet' (3 notes/beat)
-    let bpm = 60; // beats (pulsations) per minute
+    let clef = "treble";
+    let difficulty = "staff";
+    let grouping = "eighth";
+    let bpm = 60;
     let running = false;
     let lastFrameTime = null;
 
     let groups = [];
     let nextGroupId = 1;
 
-    // Geometry constants
-    const LINE_GAP = 18;
-    const STAFF_TOP_Y = 104;
-    const STAFF_BOTTOM_Y = STAFF_TOP_Y + 4 * LINE_GAP; // pos = 0
-    const BEAT_GUIDE_X = 215;
-    const BEAT_SPACING = 235;
+    let viewW = 1180;
+    let viewH = 310;
+    let LINE_GAP = 18;
+    let STAFF_TOP_Y = 98;
+    let STAFF_BOTTOM_Y = STAFF_TOP_Y + 4 * LINE_GAP;
+    let CLEF_MASK_W = 122;
+    let BEAT_GUIDE_X = 195;
+    let BEAT_SPACING = 225;
+
+    function syncCanvasSize() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      viewW = Math.max(280, Math.round(rect.width));
+      viewH = Math.max(190, Math.round(rect.height));
+
+      canvas.width = Math.round(viewW * dpr);
+      canvas.height = Math.round(viewH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const isCompact = viewW < 640;
+      LINE_GAP = isCompact ? 14 : 18;
+      const staffHeight = 4 * LINE_GAP;
+      STAFF_TOP_Y = Math.round((viewH - staffHeight) / 2) - (isCompact ? 4 : 6);
+      STAFF_BOTTOM_Y = STAFF_TOP_Y + staffHeight;
+
+      CLEF_MASK_W = isCompact ? 84 : 124;
+      BEAT_GUIDE_X = isCompact ? 132 : 210;
+      BEAT_SPACING = isCompact ? 168 : 235;
+    }
 
     function getPool() {
       const baseScale = clef === "bass" ? BASS_FULL_SCALE : TREBLE_FULL_SCALE;
       const range = DIFFICULTY_RANGES[difficulty] || DIFFICULTY_RANGES.staff;
-      // Avoid duplicate C4/E2 representation when expanding ranges; keep standard diatonic steps
       const filtered = baseScale.filter(n => {
         if (n.pos < range.minPos || n.pos > range.maxPos) return false;
         if (n.pos === -3 || n.pos === 11) return false;
@@ -479,9 +592,9 @@
 
     function initStream() {
       groups = [];
-      let cursorX = BEAT_GUIDE_X + BEAT_SPACING;
+      let cursorX = BEAT_GUIDE_X + BEAT_SPACING * 0.85;
       let lastRef = null;
-      const needed = Math.ceil((canvas.width - BEAT_GUIDE_X) / BEAT_SPACING) + 3;
+      const needed = Math.ceil((viewW - BEAT_GUIDE_X) / BEAT_SPACING) + 4;
       for (let i = 0; i < needed; i++) {
         const g = createGroup(cursorX, lastRef);
         groups.push(g);
@@ -517,12 +630,10 @@
     }
 
     function updateStatusDescription() {
-      const cText = clef === "bass" ? "clé de Fa" : "clé de Sol";
+      const cText = clef === "bass" ? "Clé de Fa" : "Clé de Sol";
       const dInfo = DIFFICULTY_RANGES[difficulty] || DIFFICULTY_RANGES.staff;
-      const gText = grouping === "triplet"
-        ? "triolets de croches (par 3)"
-        : "croches (par 2)";
-      statusDesc.innerHTML = `<strong>${cText} · ${dInfo.shortLabel} · ${gText} :</strong> lisez à voix haute au fil du défilement continu.`;
+      const gText = grouping === "triplet" ? "triolets (×3)" : "croches (×2)";
+      statusDesc.innerHTML = `<strong>${cText} · ${dInfo.shortLabel} · ${gText} :</strong> lisez à voix haute au fil du défilement.`;
     }
 
     function startPlayback() {
@@ -547,10 +658,11 @@
     }
 
     function drawTrebleClef(x, yBottomLine) {
+      const scale = LINE_GAP / 18;
       ctx.save();
       ctx.strokeStyle = "#171717";
       ctx.fillStyle = "#171717";
-      ctx.lineWidth = 3.1;
+      ctx.lineWidth = Math.max(2.3, 3.1 * scale);
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
@@ -558,72 +670,90 @@
       const botY = yBottomLine + 1.2 * LINE_GAP;
 
       ctx.beginPath();
-      ctx.moveTo(x + 4, botY);
-      ctx.lineTo(x + 4, topY);
+      ctx.moveTo(x + 4 * scale, botY);
+      ctx.lineTo(x + 4 * scale, topY);
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.moveTo(x + 4, topY);
-      ctx.bezierCurveTo(x + 22, topY - 4, x + 22, topY + 24, x - 7, yBottomLine - 2 * LINE_GAP);
+      ctx.moveTo(x + 4 * scale, topY);
+      ctx.bezierCurveTo(
+        x + 22 * scale, topY - 4 * scale,
+        x + 22 * scale, topY + 24 * scale,
+        x - 7 * scale, yBottomLine - 2 * LINE_GAP
+      );
       ctx.stroke();
 
       const gY = getNoteY(2);
       ctx.beginPath();
-      ctx.moveTo(x - 7, yBottomLine - 2 * LINE_GAP);
-      ctx.bezierCurveTo(x - 24, gY - 12, x - 20, gY + 20, x + 15, gY + 14);
-      ctx.bezierCurveTo(x + 26, gY + 11, x + 22, gY - 8, x + 4, gY - 8);
+      ctx.moveTo(x - 7 * scale, yBottomLine - 2 * LINE_GAP);
+      ctx.bezierCurveTo(
+        x - 24 * scale, gY - 12 * scale,
+        x - 20 * scale, gY + 20 * scale,
+        x + 15 * scale, gY + 14 * scale
+      );
+      ctx.bezierCurveTo(
+        x + 26 * scale, gY + 11 * scale,
+        x + 22 * scale, gY - 8 * scale,
+        x + 4 * scale, gY - 8 * scale
+      );
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.arc(x - 1, botY - 2, 5.2, 0, Math.PI * 1.65);
+      ctx.arc(x - 1 * scale, botY - 2 * scale, 5.2 * scale, 0, Math.PI * 1.65);
       ctx.stroke();
 
       ctx.restore();
     }
 
     function drawBassClef(x, yBottomLine) {
+      const scale = LINE_GAP / 18;
       ctx.save();
       ctx.strokeStyle = "#171717";
       ctx.fillStyle = "#171717";
-      ctx.lineWidth = 3.1;
+      ctx.lineWidth = Math.max(2.3, 3.1 * scale);
 
       const fLineY = getNoteY(6);
       ctx.beginPath();
-      ctx.arc(x, fLineY + 2, 11, Math.PI * 1.15, Math.PI * 0.22, false);
-      ctx.quadraticCurveTo(x + 12, yBottomLine + 6, x - 12, yBottomLine + 16);
+      ctx.arc(x, fLineY + 2 * scale, 11 * scale, Math.PI * 1.15, Math.PI * 0.22, false);
+      ctx.quadraticCurveTo(x + 12 * scale, yBottomLine + 6 * scale, x - 12 * scale, yBottomLine + 16 * scale);
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.arc(x - 1, fLineY + 2, 4.2, 0, Math.PI * 2);
+      ctx.arc(x - 1 * scale, fLineY + 2 * scale, 4.2 * scale, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.beginPath();
-      ctx.arc(x + 20, fLineY - 5.5, 3.1, 0, Math.PI * 2);
-      ctx.arc(x + 20, fLineY + 5.5, 3.1, 0, Math.PI * 2);
+      ctx.arc(x + 20 * scale, fLineY - 5.5 * scale, 3.1 * scale, 0, Math.PI * 2);
+      ctx.arc(x + 20 * scale, fLineY + 5.5 * scale, 3.1 * scale, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();
     }
 
     function drawNoteHeadOnly(x, y, pos) {
-      ctx.save();
+      const scale = LINE_GAP / 18;
+      const rx = 10.6 * scale;
+      const ry = 7.5 * scale;
+      const ledgerHalf = 16.5 * scale;
 
+      ctx.save();
       ctx.strokeStyle = "#1f2937";
-      ctx.lineWidth = 1.9;
+      ctx.lineWidth = Math.max(1.5, 1.9 * scale);
+
       if (pos <= -2) {
         for (let p = -2; p >= pos; p -= 2) {
           const ly = getNoteY(p);
           ctx.beginPath();
-          ctx.moveTo(x - 17, ly);
-          ctx.lineTo(x + 17, ly);
+          ctx.moveTo(x - ledgerHalf, ly);
+          ctx.lineTo(x + ledgerHalf, ly);
           ctx.stroke();
         }
       } else if (pos >= 10) {
         for (let p = 10; p <= pos; p += 2) {
           const ly = getNoteY(p);
           ctx.beginPath();
-          ctx.moveTo(x - 17, ly);
-          ctx.lineTo(x + 17, ly);
+          ctx.moveTo(x - ledgerHalf, ly);
+          ctx.lineTo(x + ledgerHalf, ly);
           ctx.stroke();
         }
       }
@@ -631,7 +761,7 @@
       ctx.translate(x, y);
       ctx.rotate(-0.27);
       ctx.beginPath();
-      ctx.ellipse(0, 0, 10.8, 7.6, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
       ctx.fillStyle = "#171717";
       ctx.fill();
 
@@ -639,9 +769,10 @@
     }
 
     function drawBeamedGroup(group) {
+      const scale = LINE_GAP / 18;
       const nCount = group.notes.length;
       const isTriplet = group.type === "triplet";
-      const subSpacing = isTriplet ? 44 : 54;
+      const subSpacing = (isTriplet ? 42 : 52) * scale;
       const totalSpan = (nCount - 1) * subSpacing;
       const startX = group.x - totalSpan / 2;
 
@@ -653,14 +784,15 @@
 
       const avgPos = pts.reduce((acc, p) => acc + p.pos, 0) / pts.length;
       const stemsDown = avgPos >= 4;
-      const stemLen = 40;
+      const stemLen = 38 * scale;
+      const stemOffset = 9.5 * scale;
 
       const stems = pts.map(p => {
         if (stemsDown) {
-          const sx = p.x - 9.8;
+          const sx = p.x - stemOffset;
           return { x: sx, yHead: p.y, yTip: p.y + stemLen };
         } else {
-          const sx = p.x + 9.8;
+          const sx = p.x + stemOffset;
           return { x: sx, yHead: p.y, yTip: p.y - stemLen };
         }
       });
@@ -680,7 +812,7 @@
 
       ctx.save();
       ctx.strokeStyle = "#171717";
-      ctx.lineWidth = 2.3;
+      ctx.lineWidth = Math.max(1.8, 2.3 * scale);
       for (const s of stems) {
         ctx.beginPath();
         ctx.moveTo(s.x, s.yHead);
@@ -688,7 +820,7 @@
         ctx.stroke();
       }
 
-      ctx.lineWidth = 5.2;
+      ctx.lineWidth = Math.max(4, 5.2 * scale);
       ctx.lineCap = "butt";
       ctx.beginPath();
       ctx.moveTo(stems[0].x, beamY);
@@ -699,21 +831,21 @@
         const leftX = stems[0].x;
         const rightX = stems[stems.length - 1].x;
         const midX = (leftX + rightX) / 2;
-        const bracketOffset = stemsDown ? -15 : 15;
+        const bracketOffset = (stemsDown ? -14 : 14) * scale;
         const by = beamY + bracketOffset;
 
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = Math.max(1.3, 1.6 * scale);
         ctx.strokeStyle = "#1f2937";
         ctx.beginPath();
-        ctx.moveTo(leftX, by + (stemsDown ? 5 : -5));
+        ctx.moveTo(leftX, by + (stemsDown ? 4 * scale : -4 * scale));
         ctx.lineTo(leftX, by);
-        ctx.lineTo(midX - 10, by);
-        ctx.moveTo(midX + 10, by);
+        ctx.lineTo(midX - 9 * scale, by);
+        ctx.moveTo(midX + 9 * scale, by);
         ctx.lineTo(rightX, by);
-        ctx.lineTo(rightX, by + (stemsDown ? 5 : -5));
+        ctx.lineTo(rightX, by + (stemsDown ? 4 * scale : -4 * scale));
         ctx.stroke();
 
-        ctx.font = "italic 700 15px Georgia, 'Times New Roman', serif";
+        ctx.font = `italic 700 ${Math.round(14 * scale)}px Georgia, 'Times New Roman', serif`;
         ctx.fillStyle = "#171717";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -721,12 +853,13 @@
       }
 
       if (showLabelsToggle.checked) {
-        ctx.font = "600 13.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.font = `600 ${Math.max(11, Math.round(13.5 * scale))}px -apple-system, BlinkMacSystemFont, sans-serif`;
         ctx.fillStyle = "#374151";
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
+        const labelY = Math.min(viewH - 22, STAFF_BOTTOM_Y + 42 * scale);
         for (const p of pts) {
-          ctx.fillText(p.label, p.x, STAFF_BOTTOM_Y + 46);
+          ctx.fillText(p.label, p.x, labelY);
         }
       }
 
@@ -734,37 +867,36 @@
     }
 
     function drawScene() {
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx.clearRect(0, 0, w, h);
+      ctx.clearRect(0, 0, viewW, viewH);
 
       ctx.fillStyle = "#fbf8f1";
-      ctx.fillRect(0, 0, w, h);
+      ctx.fillRect(0, 0, viewW, viewH);
 
       if (showBeatGuideToggle.checked) {
         ctx.save();
-        ctx.strokeStyle = "rgba(180, 83, 9, 0.24)";
+        ctx.strokeStyle = "rgba(180, 83, 9, 0.25)";
         ctx.lineWidth = 1.5;
         ctx.setLineDash([5, 5]);
         ctx.beginPath();
-        ctx.moveTo(BEAT_GUIDE_X, 24);
-        ctx.lineTo(BEAT_GUIDE_X, h - 22);
+        ctx.moveTo(BEAT_GUIDE_X, 20);
+        ctx.lineTo(BEAT_GUIDE_X, viewH - 16);
         ctx.stroke();
         ctx.restore();
 
-        ctx.font = "600 11px -apple-system, sans-serif";
+        ctx.font = "600 10px -apple-system, sans-serif";
         ctx.fillStyle = "rgba(146, 64, 14, 0.72)";
         ctx.textAlign = "center";
-        ctx.fillText("PULSATION", BEAT_GUIDE_X, 16);
+        ctx.fillText("PULSATION", BEAT_GUIDE_X, 14);
       }
 
       ctx.strokeStyle = "#262626";
-      ctx.lineWidth = 1.65;
+      ctx.lineWidth = 1.55;
+      const padX = viewW < 640 ? 12 : 20;
       for (let i = 0; i < 5; i++) {
         const y = STAFF_TOP_Y + i * LINE_GAP;
         ctx.beginPath();
-        ctx.moveTo(20, y);
-        ctx.lineTo(w - 20, y);
+        ctx.moveTo(padX, y);
+        ctx.lineTo(viewW - padX, y);
         ctx.stroke();
       }
 
@@ -773,19 +905,21 @@
       }
 
       ctx.fillStyle = "#fbf8f1";
-      ctx.fillRect(0, 0, 132, h);
+      ctx.fillRect(0, 0, CLEF_MASK_W, viewH);
 
       ctx.strokeStyle = "#262626";
-      ctx.lineWidth = 1.8;
+      ctx.lineWidth = 1.7;
+      const barX = CLEF_MASK_W - 5;
       ctx.beginPath();
-      ctx.moveTo(126, STAFF_TOP_Y);
-      ctx.lineTo(126, STAFF_BOTTOM_Y);
+      ctx.moveTo(barX, STAFF_TOP_Y);
+      ctx.lineTo(barX, STAFF_BOTTOM_Y);
       ctx.stroke();
 
+      const clefX = viewW < 640 ? 40 : 58;
       if (clef === "bass") {
-        drawBassClef(56, STAFF_BOTTOM_Y);
+        drawBassClef(clefX - 3, STAFF_BOTTOM_Y);
       } else {
-        drawTrebleClef(60, STAFF_BOTTOM_Y);
+        drawTrebleClef(clefX, STAFF_BOTTOM_Y);
       }
     }
 
@@ -806,7 +940,7 @@
 
         let rightmostX = groups.length ? groups[groups.length - 1].x : BEAT_GUIDE_X;
         let lastRef = groups.length ? groups[groups.length - 1].lastNoteRef : null;
-        while (rightmostX < canvas.width + BEAT_SPACING * 1.5) {
+        while (rightmostX < viewW + BEAT_SPACING * 1.5) {
           rightmostX += BEAT_SPACING;
           const nextG = createGroup(rightmostX, lastRef);
           groups.push(nextG);
@@ -821,7 +955,7 @@
     function setBpm(newBpm) {
       bpm = Math.max(20, Math.min(180, newBpm));
       speedSlider.value = bpm;
-      speedReadout.textContent = `${bpm} pulsations/min`;
+      speedReadout.textContent = `${bpm} puls./min`;
     }
 
     startStopBtn.addEventListener("click", () => {
@@ -846,6 +980,11 @@
     showLabelsToggle.addEventListener("change", drawScene);
     showBeatGuideToggle.addEventListener("change", drawScene);
 
+    window.addEventListener("resize", () => {
+      syncCanvasSize();
+      drawScene();
+    });
+
     window.addEventListener("keydown", (e) => {
       if (e.code === "Space") {
         e.preventDefault();
@@ -860,12 +999,12 @@
       }
     });
 
+    syncCanvasSize();
     updateStatusDescription();
     setBpm(bpm);
     initStream();
     drawScene();
     requestAnimationFrame(updateLoop);
   </script>
-
-
-</body></html>
+</body>
+</html>
