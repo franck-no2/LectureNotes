@@ -74,6 +74,7 @@
       border-radius: 999px;
       font-weight: 600;
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     .controls-bar {
@@ -359,7 +360,8 @@
     <div class="title-wrap">
       <h1>📖 Lecture — Dandelot</h1>
       <span class="badge">Défilement continu</span>
-      <span id="timerBadge" class="badge">⏱ 1:00</span>
+      <span id="elapsedBadge" class="badge">▶ 0s</span>
+      <span id="remainingBadge" class="badge">⏳ 1:00</span>
     </div>
     <div class="controls-bar">
       <button id="startStopBtn" class="primary" type="button">▶ Démarrer</button>
@@ -446,7 +448,8 @@
     const speedReadout = document.getElementById("speedReadout");
     const durationSlider = document.getElementById("durationSlider");
     const durationReadout = document.getElementById("durationReadout");
-    const timerBadge = document.getElementById("timerBadge");
+    const elapsedBadge = document.getElementById("elapsedBadge");
+    const remainingBadge = document.getElementById("remainingBadge");
     const showLabelsToggle = document.getElementById("showLabelsToggle");
     const showBeatGuideToggle = document.getElementById("showBeatGuideToggle");
     const statusDesc = document.getElementById("statusDesc");
@@ -503,11 +506,19 @@
     let grouping = "eighth";
     let bpm = 60;
     let durationSec = 60;
-    let remainingSec = 60;
+    let elapsedSec = 0;
     let running = false;
     let lastFrameTime = null;
 
-    function formatTime(sec) {
+    function formatElapsed(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      if (s < 60) return `${s}s`;
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${mins}:${String(rem).padStart(2, "0")}`;
+    }
+
+    function formatRemaining(sec) {
       const s = Math.max(0, Math.ceil(sec));
       if (s < 60) return `${s}s`;
       const mins = Math.floor(s / 60);
@@ -516,14 +527,18 @@
     }
 
     function updateTimerDisplay() {
-      timerBadge.textContent = `⏱ ${formatTime(remainingSec)}`;
+      const rem = Math.max(0, durationSec - elapsedSec);
+      elapsedBadge.textContent = `▶ ${formatElapsed(elapsedSec)}`;
+      remainingBadge.textContent = `⏳ ${formatRemaining(rem)}`;
     }
 
     function setDuration(newSec) {
       durationSec = Math.max(10, Math.min(120, newSec));
-      remainingSec = durationSec;
+      if (elapsedSec > durationSec) {
+        elapsedSec = durationSec;
+      }
       durationSlider.value = durationSec;
-      durationReadout.textContent = formatTime(durationSec);
+      durationReadout.textContent = formatRemaining(durationSec);
       updateTimerDisplay();
     }
 
@@ -675,8 +690,9 @@
 
     function startPlayback() {
       if (running) return;
-      if (remainingSec <= 0.05) {
-        remainingSec = durationSec;
+      if (elapsedSec >= durationSec - 0.05) {
+        elapsedSec = 0;
+        updateTimerDisplay();
         initStream();
       }
       running = true;
@@ -694,7 +710,7 @@
 
     function resetPlayback() {
       pausePlayback();
-      remainingSec = durationSec;
+      elapsedSec = 0;
       updateTimerDisplay();
       initStream();
       drawScene();
@@ -972,16 +988,16 @@
       lastFrameTime = now;
 
       if (running) {
-        remainingSec -= dt;
-        updateTimerDisplay();
-        if (remainingSec <= 0) {
-          remainingSec = 0;
+        elapsedSec += dt;
+        if (elapsedSec >= durationSec) {
+          elapsedSec = durationSec;
           updateTimerDisplay();
           pausePlayback();
           drawScene();
           requestAnimationFrame(updateLoop);
           return;
         }
+        updateTimerDisplay();
         const pxPerSec = (bpm / 60) * BEAT_SPACING;
         const dx = pxPerSec * dt;
 
