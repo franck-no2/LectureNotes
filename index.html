@@ -359,6 +359,7 @@
     <div class="title-wrap">
       <h1>📖 Lecture — Dandelot</h1>
       <span class="badge">Défilement continu</span>
+      <span id="timerBadge" class="badge">⏱ 1:00</span>
     </div>
     <div class="controls-bar">
       <button id="startStopBtn" class="primary" type="button">▶ Démarrer</button>
@@ -402,6 +403,14 @@
         </div>
       </div>
 
+      <div class="control-group">
+        <label class="group-title" for="durationSlider">Durée :</label>
+        <div class="speed-row">
+          <input id="durationSlider" type="range" min="10" max="120" step="5" value="60" />
+          <span id="durationReadout" class="speed-readout">1:00</span>
+        </div>
+      </div>
+
       <div class="toggle-group">
         <label><input id="showLabelsToggle" type="checkbox" /> Afficher les noms (do, ré, mi…)</label>
         <label><input id="showBeatGuideToggle" type="checkbox" checked /> Repère de pulsation</label>
@@ -435,6 +444,9 @@
     const groupTripletBtn = document.getElementById("groupTripletBtn");
     const speedSlider = document.getElementById("speedSlider");
     const speedReadout = document.getElementById("speedReadout");
+    const durationSlider = document.getElementById("durationSlider");
+    const durationReadout = document.getElementById("durationReadout");
+    const timerBadge = document.getElementById("timerBadge");
     const showLabelsToggle = document.getElementById("showLabelsToggle");
     const showBeatGuideToggle = document.getElementById("showBeatGuideToggle");
     const statusDesc = document.getElementById("statusDesc");
@@ -490,13 +502,34 @@
     let difficulty = "staff";
     let grouping = "eighth";
     let bpm = 60;
+    let durationSec = 60;
+    let remainingSec = 60;
     let running = false;
     let lastFrameTime = null;
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.ceil(sec));
+      if (s < 60) return `${s}s`;
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${mins}:${String(rem).padStart(2, "0")}`;
+    }
+
+    function updateTimerDisplay() {
+      timerBadge.textContent = `⏱ ${formatTime(remainingSec)}`;
+    }
+
+    function setDuration(newSec) {
+      durationSec = Math.max(10, Math.min(120, newSec));
+      remainingSec = durationSec;
+      durationSlider.value = durationSec;
+      durationReadout.textContent = formatTime(durationSec);
+      updateTimerDisplay();
+    }
 
     let groups = [];
     let nextGroupId = 1;
 
-    // Responsive canvas metrics (logical CSS pixels) - compact Dandelot spacing
     let viewW = 1180;
     let viewH = 310;
     let LINE_GAP = 18;
@@ -524,7 +557,6 @@
 
       CLEF_MASK_W = isCompact ? 80 : 120;
       BEAT_GUIDE_X = isCompact ? 116 : 180;
-      // Tighter beat group spacing so more groups stay visible together on screen
       BEAT_SPACING = isCompact
         ? (grouping === "triplet" ? 122 : 102)
         : (grouping === "triplet" ? 168 : 142);
@@ -643,6 +675,10 @@
 
     function startPlayback() {
       if (running) return;
+      if (remainingSec <= 0.05) {
+        remainingSec = durationSec;
+        initStream();
+      }
       running = true;
       lastFrameTime = performance.now();
       startStopBtn.textContent = "⏸ Pause";
@@ -658,6 +694,8 @@
 
     function resetPlayback() {
       pausePlayback();
+      remainingSec = durationSec;
+      updateTimerDisplay();
       initStream();
       drawScene();
     }
@@ -777,7 +815,6 @@
       const scale = LINE_GAP / 18;
       const nCount = group.notes.length;
       const isTriplet = group.type === "triplet";
-      // Tighter internal note spacing within each group
       const subSpacing = (isTriplet ? 35 : 42) * scale;
       const totalSpan = (nCount - 1) * subSpacing;
       const startX = group.x - totalSpan / 2;
@@ -935,6 +972,16 @@
       lastFrameTime = now;
 
       if (running) {
+        remainingSec -= dt;
+        updateTimerDisplay();
+        if (remainingSec <= 0) {
+          remainingSec = 0;
+          updateTimerDisplay();
+          pausePlayback();
+          drawScene();
+          requestAnimationFrame(updateLoop);
+          return;
+        }
         const pxPerSec = (bpm / 60) * BEAT_SPACING;
         const dx = pxPerSec * dt;
 
@@ -983,6 +1030,10 @@
       setBpm(parseInt(e.target.value, 10));
     });
 
+    durationSlider.addEventListener("input", (e) => {
+      setDuration(parseInt(e.target.value, 10));
+    });
+
     showLabelsToggle.addEventListener("change", drawScene);
     showBeatGuideToggle.addEventListener("change", drawScene);
 
@@ -1008,6 +1059,7 @@
     syncCanvasSize();
     updateStatusDescription();
     setBpm(bpm);
+    setDuration(durationSec);
     initStream();
     drawScene();
     requestAnimationFrame(updateLoop);
