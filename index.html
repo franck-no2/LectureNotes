@@ -496,14 +496,15 @@
     let groups = [];
     let nextGroupId = 1;
 
+    // Responsive canvas metrics (logical CSS pixels) - compact Dandelot spacing
     let viewW = 1180;
     let viewH = 310;
     let LINE_GAP = 18;
     let STAFF_TOP_Y = 98;
     let STAFF_BOTTOM_Y = STAFF_TOP_Y + 4 * LINE_GAP;
     let CLEF_MASK_W = 122;
-    let BEAT_GUIDE_X = 195;
-    let BEAT_SPACING = 225;
+    let BEAT_GUIDE_X = 180;
+    let BEAT_SPACING = 148;
 
     function syncCanvasSize() {
       const rect = canvas.getBoundingClientRect();
@@ -521,9 +522,12 @@
       STAFF_TOP_Y = Math.round((viewH - staffHeight) / 2) - (isCompact ? 4 : 6);
       STAFF_BOTTOM_Y = STAFF_TOP_Y + staffHeight;
 
-      CLEF_MASK_W = isCompact ? 84 : 124;
-      BEAT_GUIDE_X = isCompact ? 132 : 210;
-      BEAT_SPACING = isCompact ? 168 : 235;
+      CLEF_MASK_W = isCompact ? 80 : 120;
+      BEAT_GUIDE_X = isCompact ? 116 : 180;
+      // Tighter beat group spacing so more groups stay visible together on screen
+      BEAT_SPACING = isCompact
+        ? (grouping === "triplet" ? 122 : 102)
+        : (grouping === "triplet" ? 168 : 142);
     }
 
     function getPool() {
@@ -592,9 +596,9 @@
 
     function initStream() {
       groups = [];
-      let cursorX = BEAT_GUIDE_X + BEAT_SPACING * 0.85;
+      let cursorX = BEAT_GUIDE_X + BEAT_SPACING * 0.7;
       let lastRef = null;
-      const needed = Math.ceil((viewW - BEAT_GUIDE_X) / BEAT_SPACING) + 4;
+      const needed = Math.ceil((viewW - BEAT_GUIDE_X) / BEAT_SPACING) + 5;
       for (let i = 0; i < needed; i++) {
         const g = createGroup(cursorX, lastRef);
         groups.push(g);
@@ -624,6 +628,7 @@
       grouping = newGrouping;
       groupEighthBtn.classList.toggle("active", grouping === "eighth");
       groupTripletBtn.classList.toggle("active", grouping === "triplet");
+      syncCanvasSize();
       updateStatusDescription();
       initStream();
       drawScene();
@@ -732,9 +737,9 @@
 
     function drawNoteHeadOnly(x, y, pos) {
       const scale = LINE_GAP / 18;
-      const rx = 10.6 * scale;
-      const ry = 7.5 * scale;
-      const ledgerHalf = 16.5 * scale;
+      const rx = 10.4 * scale;
+      const ry = 7.4 * scale;
+      const ledgerHalf = 15.5 * scale;
 
       ctx.save();
       ctx.strokeStyle = "#1f2937";
@@ -772,7 +777,8 @@
       const scale = LINE_GAP / 18;
       const nCount = group.notes.length;
       const isTriplet = group.type === "triplet";
-      const subSpacing = (isTriplet ? 42 : 52) * scale;
+      // Tighter internal note spacing within each group
+      const subSpacing = (isTriplet ? 35 : 42) * scale;
       const totalSpan = (nCount - 1) * subSpacing;
       const startX = group.x - totalSpan / 2;
 
@@ -784,8 +790,8 @@
 
       const avgPos = pts.reduce((acc, p) => acc + p.pos, 0) / pts.length;
       const stemsDown = avgPos >= 4;
-      const stemLen = 38 * scale;
-      const stemOffset = 9.5 * scale;
+      const stemLen = 37 * scale;
+      const stemOffset = 9.3 * scale;
 
       const stems = pts.map(p => {
         if (stemsDown) {
@@ -812,7 +818,7 @@
 
       ctx.save();
       ctx.strokeStyle = "#171717";
-      ctx.lineWidth = Math.max(1.8, 2.3 * scale);
+      ctx.lineWidth = Math.max(1.8, 2.25 * scale);
       for (const s of stems) {
         ctx.beginPath();
         ctx.moveTo(s.x, s.yHead);
@@ -820,7 +826,7 @@
         ctx.stroke();
       }
 
-      ctx.lineWidth = Math.max(4, 5.2 * scale);
+      ctx.lineWidth = Math.max(4, 5.1 * scale);
       ctx.lineCap = "butt";
       ctx.beginPath();
       ctx.moveTo(stems[0].x, beamY);
@@ -831,21 +837,21 @@
         const leftX = stems[0].x;
         const rightX = stems[stems.length - 1].x;
         const midX = (leftX + rightX) / 2;
-        const bracketOffset = (stemsDown ? -14 : 14) * scale;
+        const bracketOffset = (stemsDown ? -13 : 13) * scale;
         const by = beamY + bracketOffset;
 
-        ctx.lineWidth = Math.max(1.3, 1.6 * scale);
+        ctx.lineWidth = Math.max(1.3, 1.55 * scale);
         ctx.strokeStyle = "#1f2937";
         ctx.beginPath();
         ctx.moveTo(leftX, by + (stemsDown ? 4 * scale : -4 * scale));
         ctx.lineTo(leftX, by);
-        ctx.lineTo(midX - 9 * scale, by);
-        ctx.moveTo(midX + 9 * scale, by);
+        ctx.lineTo(midX - 8 * scale, by);
+        ctx.moveTo(midX + 8 * scale, by);
         ctx.lineTo(rightX, by);
         ctx.lineTo(rightX, by + (stemsDown ? 4 * scale : -4 * scale));
         ctx.stroke();
 
-        ctx.font = `italic 700 ${Math.round(14 * scale)}px Georgia, 'Times New Roman', serif`;
+        ctx.font = `italic 700 ${Math.round(13.5 * scale)}px Georgia, 'Times New Roman', serif`;
         ctx.fillStyle = "#171717";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -853,7 +859,7 @@
       }
 
       if (showLabelsToggle.checked) {
-        ctx.font = `600 ${Math.max(11, Math.round(13.5 * scale))}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.font = `600 ${Math.max(10.5, Math.round(13 * scale))}px -apple-system, BlinkMacSystemFont, sans-serif`;
         ctx.fillStyle = "#374151";
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
@@ -915,7 +921,7 @@
       ctx.lineTo(barX, STAFF_BOTTOM_Y);
       ctx.stroke();
 
-      const clefX = viewW < 640 ? 40 : 58;
+      const clefX = viewW < 640 ? 38 : 56;
       if (clef === "bass") {
         drawBassClef(clefX - 3, STAFF_BOTTOM_Y);
       } else {
